@@ -1,0 +1,5 @@
+model,metric,baseline,with FS,mean diff,wins/25,ties,wilcoxon p
+GB,f1,0.415,0.409,-0.006,8,7,0.586
+GB,auc,0.663,0.641,-0.022,3,7,0.017
+RF,f1,0.392,0.4,0.008,8,11,0.3
+RF,auc,0.695,0.676,-0.019,3,9,0.005
