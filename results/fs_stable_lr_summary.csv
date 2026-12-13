@@ -1,0 +1,5 @@
+threshold,model,metric,baseline,with FS,mean diff,wins/25,ties,wilcoxon p
+t=0.5,LR,f1,0.401,0.379,-0.021,9,4,0.339
+t=0.5,LR,auc,0.681,0.683,0.002,11,4,0.664
+tuned t,LR,f1,0.527,0.529,0.002,12,4,0.958
+tuned t,LR,auc,0.681,0.683,0.002,11,4,0.664

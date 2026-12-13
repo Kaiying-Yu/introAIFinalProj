@@ -1,22 +1,11 @@
-"""Step 2 (scope item, 1 pt): feature selection on top of the Phase 1 models.
+"""Feature selection for RF and GB: keep the k features with the highest
+mutual information (MI) with at_risk, ranked on training data only.
 
-Method: filter-style selection with mutual information (MI).
-  For every training fold we score each feature by MI(feature; at_risk)
-  (discrete estimator: all features are categorical / ordinal),
-  keep the top-k features, and train GB / RF on those columns only.
-  The test fold is never used to choose features (no leakage).
+Runs two experiments:
+  - k sweep: try fixed k values to see how scores change with k.
+  - nested k: pick k inside each training fold with a 3-fold CV.
 
-Two experiments:
-  A) k sweep   - fixed k in K_VALUES, to see how performance changes with k.
-  B) nested k  - k is chosen INSIDE each training fold by an inner 3-fold CV
-                 (best mean AUC), so the reported score is not optimistically
-                 biased by picking the best k after looking at test results.
-
-Outputs (in results/):
-  fs_sweep_summary.csv      mean/std F1 and AUC for every (model, k)
-  fs_per_split.csv          per-split metrics for baseline vs nested-k
-  fs_summary.csv            baseline vs nested-k, with paired comparison
-  fs_selected_features.csv  how often each feature was chosen across folds
+Results go to results/fs_*.csv.
 """
 from collections import Counter
 
@@ -42,10 +31,8 @@ def top_k_features(Xtr, ytr, k, seed=42):
     """Rank features by mutual information with the label on TRAINING data only."""
     if k >= Xtr.shape[1]:
         return list(Xtr.columns)
-    # Every column here is discrete (0/1 dummies or small ordinal integers, just
-    # rescaled to [0,1]), so compute MI from counts. The default continuous
-    # (k-NN) estimator is unreliable on such tied values: its ranking changes
-    # with the random seed.
+    # All features are discrete (0/1 or small integers), so count-based MI.
+    # The default (continuous) version gave a different ranking per seed.
     mi = mutual_info_classif(Xtr, ytr, discrete_features=True, random_state=seed)
     order = np.argsort(mi)[::-1]                  # highest MI first
     return list(Xtr.columns[order[:k]])
@@ -92,7 +79,7 @@ if __name__ == "__main__":
     n_feat = X.shape[1]
     print(f"X shape: {X.shape}")
 
-    # ---------- A) sweep over fixed k ----------
+    # k sweep
     sweep = {}
     for name, base in BASE_MODELS.items():
         for k in K_VALUES + [n_feat]:
@@ -103,7 +90,7 @@ if __name__ == "__main__":
     print("\n=== k sweep ===")
     print(sweep_tbl.to_string(index=False))
 
-    # ---------- B) nested k vs baseline ----------
+    # nested k vs baseline
     per_split, rows = {}, []
     for name, base in BASE_MODELS.items():
         print("running nested", name)
@@ -125,14 +112,14 @@ if __name__ == "__main__":
     for name in BASE_MODELS:
         print(f"{name}: chosen k per fold -> {Counter(CHOSEN_K[name])}")
 
-    # ---------- feature selection frequency ----------
+    # how often each feature was selected
     freq = pd.DataFrame({name: pd.Series(cnt) / len(CHOSEN_K[name])
                          for name, cnt in SELECTED.items()}).fillna(0)
     freq = freq.sort_values(list(BASE_MODELS)[0], ascending=False).round(2)
     print("\n=== fraction of folds each feature was selected (top 15) ===")
     print(freq.head(15).to_string())
 
-    # ---------- save ----------
+    # save
     RESULTS_DIR.mkdir(exist_ok=True)
     sweep_tbl.to_csv(RESULTS_DIR / "fs_sweep_summary.csv", index=False)
     pd.concat(per_split, names=["method"]).to_csv(RESULTS_DIR / "fs_per_split.csv")

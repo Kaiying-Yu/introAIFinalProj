@@ -28,11 +28,11 @@ def load_full_xy():
 
 
 def get_cv(n_splits=5, n_repeats=5, seed=42):
-    """5-fold x 5 repeats = 25 train/test splits, identical every time."""
+    """5-fold x 5 repeats = 25 splits; fixed seed so splits are reproducible."""
     return RepeatedStratifiedKFold(n_splits=n_splits, n_repeats=n_repeats, random_state=seed)
 
 
-# ---- every "method" is a function: (Xtr, ytr, Xte) -> (predicted labels, score for class 1)
+# runners: take train/test data, return (predicted labels, prob of class 1)
 def run_dummy(Xtr, ytr, Xte):
     majority = int(ytr.mean() >= 0.5)
     return np.full(len(Xte), majority), np.full(len(Xte), float(ytr.mean()))
