@@ -1,0 +1,9 @@
+WM vs,metric,reference,WM,mean diff,wins/20,wilcoxon p
+Static RF,auc,0.628,0.66,0.032,16,0.001
+Static RF,f1_tuned,0.486,0.508,0.022,15,0.015
+Static average,auc,0.641,0.66,0.019,15,0.007
+Static average,f1_tuned,0.496,0.508,0.012,14,0.231
+Retrain RF,auc,0.672,0.66,-0.012,1,0.0
+Retrain RF,f1_tuned,0.506,0.508,0.001,11,0.756
+Retrain average,auc,0.677,0.66,-0.017,2,0.0
+Retrain average,f1_tuned,0.521,0.508,-0.013,6,0.024
