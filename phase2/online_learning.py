@@ -1,4 +1,4 @@
-"""Online learning with the Weighted Majority algorithm (AIMA 19.8.6).
+"""Online learning with the Weighted Majority algorithm.
 
 Simulation: 20% of students are "base" data the school already has. The other
 80% arrive one by one in random order, in 8 batches. RF, GB and LR are the
